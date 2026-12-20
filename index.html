@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin">
+<title>문학 답사 지도</title>
+<link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="./style.css"></head><body>
+<a class="skip" href="#listTitle">장소 목록으로 바로가기</a>
+<header><div class="badge">바이브코딩으로 배우는 AI 활용과 윤리 · 5주차 최종 개인 프로젝트</div><h1>문학 답사 지도<span class="sub">문학관·시비·문학비</span></h1><p id="release">버전 v5 · 최종본 · 2026-12-20 · <a href="./about.html">서비스 안내와 사용 범위</a></p><small>문학관·시비·문학비를 찾고 입력한 장소를 저장·백업·복구할 수 있습니다. 기본 장소 6곳은 수업용 가상 자료이며 실제 시설 안내로 사용하지 마세요.</small>
+<div class="notice" id="notice"><span id="noticeText">바탕 지도는 인터넷(OpenStreetMap)에서 불러옵니다. 계정이나 지도 키는 필요하지 않습니다.</span></div></header>
+<main id="mainContent"><section class="panel" aria-labelledby="storageTitle"><h2 id="storageTitle">저장과 백업</h2>
+<p id="modeNotice"></p><p id="storageStatus" role="status" aria-live="polite"></p><p id="storageError" role="alert"></p>
+<div class="bar"><button id="save" class="primary" type="button">브라우저 저장</button><button id="export" type="button">JSON 백업 내려받기</button><button id="erase" type="button">저장 자료 삭제</button></div>
+<p><small>브라우저 저장은 이 주소·이 브라우저에만 남고 다른 기기와 동기화되지 않습니다. 장소 정보만 저장하며 검색어·현재 위치·이름은 저장하지 않습니다.</small></p>
+<details><summary>저장 범위 확인</summary><p id="keyText"></p></details></section>
+<form class="bar" id="search" role="search"><label for="q" style="position:absolute;left:-9999px">장소·작가·작품·설명 검색</label><input id="q" maxlength="80" placeholder="장소 이름·작가·작품·설명으로 찾기 (예: 바다, 윤솔)" autocomplete="off"><button type="submit" class="primary">검색</button><span class="chips" role="group" aria-label="분류로 보기"><button type="button" data-cat="all" aria-pressed="true">전체</button> <button type="button" data-cat="hall" aria-pressed="false">문학관</button> <button type="button" data-cat="stone" aria-pressed="false">시비</button> <button type="button" data-cat="mon" aria-pressed="false">문학비</button></span></form>
+<div class="bar" id="mapbar" aria-label="지도 조작"><button type="button" id="west">서쪽으로 이동</button><button type="button" id="east">동쪽으로 이동</button><button type="button" id="plus">확대</button><button type="button" id="minus">축소</button><button type="button" id="reset">지도 초기화</button><button type="button" id="clear">조건 초기화</button></div>
+<p id="view" role="status"></p><p id="status" role="status" aria-live="polite"></p><p id="conditions"></p><p id="message" role="status">검색하거나 분류를 골라 보세요.</p>
+<div class="grid"><aside><h2 id="listTitle" tabindex="-1">답사 장소 목록</h2><p id="empty" hidden>조건에 맞는 장소가 없습니다. 검색어·분류를 바꾸거나 [조건 초기화]를 누르세요. (지금 자료 안에 없다는 뜻이며, 실제로 없다는 뜻은 아닙니다.)</p><ul id="list"></ul>
+<div class="legend" aria-hidden="true"><span><span class="num hall">館</span>문학관</span><span><span class="num stone">碑</span>시비</span><span><span class="num mon">文</span>문학비</span></div>
+<p><small>마커가 겹치거나 화면 밖에 있으면 목록에서 선택하세요. 번호와 이름이 같은 장소를 가리킵니다.</small></p></aside>
+<section><div id="map" aria-label="문학 장소 지도"></div><div id="detail" aria-live="polite"><div id="detailBody">장소를 골라 주세요.</div><p id="checkedAt" aria-live="polite">정보 확인일: 장소를 골라 주세요.</p></div><p><button type="button" id="close">상세 닫기</button></p></section></div>
+<section class="addbox"><h2>장소 입력</h2><p><small>가상 자료만 입력하세요. 지도 빈 곳을 누르면 좌표만 채워지고, 바로 추가되지는 않습니다.</small> <button type="button" id="sample">가상 좌표 채우기</button></p>
+<form id="addForm" novalidate><div id="formErrors" role="alert"></div><div class="formgrid">
+<div class="field"><label for="name">이름 (필수, 40자 이내)</label><input id="name" maxlength="60" aria-describedby="nameError"><span id="nameError" class="error"></span></div>
+<div class="field"><label for="type">분류 (필수)</label><select id="type" aria-describedby="typeError"><option value="hall">문학관</option><option value="stone">시비</option><option value="mon">문학비</option></select><span id="typeError" class="error"></span></div>
+<div class="field"><label for="lat">위도 (필수, −90~90)</label><input id="lat" inputmode="decimal" aria-describedby="latError"><span id="latError" class="error"></span></div>
+<div class="field"><label for="lng">경도 (필수, −180~180)</label><input id="lng" inputmode="decimal" aria-describedby="lngError"><span id="lngError" class="error"></span></div>
+<div class="field"><label for="author">관련 작가 (선택, 40자 이내)</label><input id="author" maxlength="60" aria-describedby="authorError"><span id="authorError" class="error"></span></div>
+<div class="field"><label for="work">대표 작품 (선택, 60자 이내)</label><input id="work" maxlength="80" aria-describedby="workError"><span id="workError" class="error"></span></div>
+<div class="field wide"><label for="desc">설명 (선택, 120자 이내)</label><textarea id="desc" rows="2" maxlength="160" aria-describedby="descError"></textarea><span id="descError" class="error"></span></div></div>
+<div class="bar"><button type="submit" class="primary">장소 추가</button><button type="button" id="cancel">입력 취소</button></div>
+<small>추가하면 검색·분류 조건을 초기화해 새 장소를 보여 줍니다. 추가한 뒤 [브라우저 저장] 또는 [JSON 백업 내려받기]를 눌러야 남습니다.</small></form></section>
+<section class="panel" aria-labelledby="recoveryTitle"><h2 id="recoveryTitle">백업 검사와 복구</h2>
+<p>파일을 고르기만 해서는 현재 목록이 바뀌지 않습니다. 100 KiB 이하, 최대 200곳의 이 홈페이지 백업 JSON만 사용하세요.</p>
+<label for="backupFile">검사할 JSON 파일</label> <input id="backupFile" type="file" accept=".json,application/json">
+<p id="importStatus" role="status"></p><p id="importError" role="alert"></p>
+<div id="preview" hidden><h3>적용 전 미리보기</h3><p id="previewSummary"></p><ul id="previewList"></ul>
+<p><label><input type="checkbox" id="replaceAgree"> 현재 목록 전체를 파일 내용으로 바꾼다는 점을 확인했습니다(합치지 않음).</label></p>
+<div class="bar"><button id="apply" type="button" disabled>미리보기 적용</button><button id="cancelImport" type="button">미리보기 취소</button></div></div>
+<button id="undo" type="button" disabled>직전 복원 되돌리기</button>
+<p><small>적용·되돌리기는 현재 화면의 목록만 바꿉니다. 브라우저 저장은 따로 눌러야 합니다.</small></p></section>
+<dialog id="eraseDialog" aria-labelledby="eraseTitle" aria-describedby="eraseDesc"><h2 id="eraseTitle">이 홈페이지의 브라우저 저장 자료를 삭제할까요?</h2><p id="eraseDesc">현재 화면의 목록과 내려받은 JSON 파일은 그대로 남습니다. 필요하면 먼저 JSON으로 백업하세요.</p><div class="bar"><button id="cancelErase" type="button" autofocus>취소하고 돌아가기</button><button id="confirmErase" type="button">저장 자료만 삭제</button></div></dialog>
+<footer><p><b>자료 출처:</b> 기본 장소 6곳은 직접 만든 수업용 가상 자료입니다. 실제 문학관·시비 안내가 아니며, 확인일이 비어 있는 정보는 '확인 필요'로 표시합니다.</p><p><b>바탕 지도:</b> © OpenStreetMap 기여자(ODbL) · 지도 도구 Leaflet 1.9.4(BSD-2-Clause, vendor/leaflet/LICENSE.txt)</p><p><b>저장 범위:</b> [브라우저 저장]을 누를 때만 이 주소·이 브라우저에 저장합니다. 다른 기기와 동기화되지 않고 사이트 자료를 지우면 사라질 수 있으니 JSON으로 백업하세요. 현재 위치·검색 기록·이름은 요청하거나 저장하지 않습니다.</p><p><b>한계:</b> 길 찾기·실시간 정보·공동 편집은 없습니다. <a href="./about.html">서비스 안내 자세히 보기</a></p>
+<p><a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">바탕 지도 오류 알리기</a></p></footer></main>
+<script src="./vendor/leaflet/leaflet.js"></script>
+<script src="./app.js"></script>
+</body></html>
